@@ -19,9 +19,7 @@ st.set_page_config(
 # 2. DATA DIRECTORY
 # ============================================================
 
-DATA_DIR = (
-    "data"
-)
+DATA_DIR = "data"
 
 # ============================================================
 # 3. LOAD DATA
@@ -46,6 +44,12 @@ def load_data():
 
     for key, filename in filenames.items():
         path = os.path.join(DATA_DIR, filename)
+
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"File not found: {path}"
+            )
+
         data[key] = pd.read_csv(path)
 
     return data
@@ -64,7 +68,152 @@ model_performance = data["model"]
 feature_importance = data["importance"]
 
 # ============================================================
-# 4. DASHBOARD HEADER
+# 4. INTERACTIVE DASHBOARD FILTERS
+# ============================================================
+
+st.sidebar.title("Dashboard Filters")
+st.sidebar.caption("Customize the dashboard using the filters below.")
+
+# Work on a copy of the original dataset
+filtered_df = integrated_df.copy()
+
+# ------------------------------------------------------------
+# 4.1 FISHING AREA FILTER
+# ------------------------------------------------------------
+
+area_options = sorted(
+    filtered_df["AREA"].dropna().unique().tolist(),
+    key=str
+)
+
+selected_areas = st.sidebar.multiselect(
+    "Fishing Area",
+    options=area_options,
+    default=area_options,
+    format_func=str,
+    help="Select one or more fishing areas."
+)
+
+# ------------------------------------------------------------
+# 4.2 MONTH FILTER
+# ------------------------------------------------------------
+
+month_names = {
+    1: "January",
+    2: "February",
+    3: "March",
+    4: "April",
+    5: "May",
+    6: "June",
+    7: "July",
+    8: "August",
+    9: "September",
+    10: "October",
+    11: "November",
+    12: "December"
+}
+
+month_options = sorted(
+    filtered_df["MONTH_TRIP"].dropna().unique().tolist()
+)
+
+selected_months = st.sidebar.multiselect(
+    "Month",
+    options=month_options,
+    default=month_options,
+    format_func=lambda x: month_names.get(int(x), str(x)),
+    help="Select one or more months."
+)
+
+# ------------------------------------------------------------
+# 4.3 FISH SPECIES FILTER
+# ------------------------------------------------------------
+
+species_options = sorted(
+    filtered_df.loc[
+        filtered_df["COMMON"].notna() &
+        (
+            filtered_df["COMMON"] !=
+            "NO HARVEST / NO SPECIES RECORDED"
+        ),
+        "COMMON"
+    ].unique().tolist()
+)
+
+selected_species = st.sidebar.multiselect(
+    "Fish Species",
+    options=species_options,
+    default=species_options,
+    help="Select one or more fish species."
+)
+
+# ------------------------------------------------------------
+# 4.4 FISHING MODE FILTER
+# ------------------------------------------------------------
+
+mode_options = sorted(
+    filtered_df["MODE_F"].dropna().unique().tolist(),
+    key=str
+)
+
+selected_modes = st.sidebar.multiselect(
+    "Fishing Mode",
+    options=mode_options,
+    default=mode_options,
+    format_func=str,
+    help="Select one or more fishing modes."
+)
+
+# ------------------------------------------------------------
+# 4.5 FISHING GEAR FILTER
+# ------------------------------------------------------------
+
+gear_options = sorted(
+    filtered_df["GEAR"].dropna().unique().tolist(),
+    key=str
+)
+
+selected_gears = st.sidebar.multiselect(
+    "Fishing Gear",
+    options=gear_options,
+    default=gear_options,
+    format_func=str,
+    help="Select one or more fishing gear categories."
+)
+
+# ------------------------------------------------------------
+# 4.6 APPLY FILTERS
+# ------------------------------------------------------------
+
+filtered_df = filtered_df[
+    filtered_df["AREA"].isin(selected_areas) &
+    filtered_df["MONTH_TRIP"].isin(selected_months) &
+    filtered_df["COMMON"].isin(selected_species) &
+    filtered_df["MODE_F"].isin(selected_modes) &
+    filtered_df["GEAR"].isin(selected_gears)
+].copy()
+
+st.sidebar.divider()
+
+st.sidebar.metric(
+    "Filtered Records",
+    f"{len(filtered_df):,}"
+)
+
+st.sidebar.metric(
+    "Selected Harvest",
+    f"{filtered_df['HARVEST'].sum():,.0f}"
+)
+
+if len(filtered_df) == 0:
+    st.warning(
+        "No records match the selected filters. "
+        "Please select different filter options."
+    )
+    st.stop()
+
+# ============================================================
+# 5. DASHBOARD HEADER
 # ============================================================
 
 st.title("NOAA MRIP 2025")
@@ -76,19 +225,23 @@ predictive, and prescriptive analytics based on
 NOAA Marine Recreational Information Program data.
 """)
 
+st.caption(
+    "Use the filters in the left sidebar to explore the data."
+)
+
 st.divider()
 
 # ============================================================
-# 5. DASHBOARD OVERVIEW
+# 6. DASHBOARD OVERVIEW
 # ============================================================
 
 st.header("Dashboard Overview")
 
-total_records = len(integrated_df)
-total_harvest = integrated_df["HARVEST"].sum()
+total_records = len(filtered_df)
+total_harvest = filtered_df["HARVEST"].sum()
 
 positive_harvest_records = (
-    integrated_df["HARVEST"] > 0
+    filtered_df["HARVEST"] > 0
 ).sum()
 
 positive_harvest_rate = (
@@ -98,10 +251,16 @@ positive_harvest_rate = (
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.metric("Total Records", f"{total_records:,}")
+    st.metric(
+        "Total Records",
+        f"{total_records:,}"
+    )
 
 with col2:
-    st.metric("Total Harvest", f"{total_harvest:,}")
+    st.metric(
+        "Total Harvest",
+        f"{total_harvest:,.0f}"
+    )
 
 with col3:
     st.metric(
@@ -118,23 +277,28 @@ with col4:
 st.divider()
 
 # ============================================================
-# 6. DESCRIPTIVE ANALYTICS
+# 7. DESCRIPTIVE ANALYTICS
 # ============================================================
 
 st.header("Descriptive Analytics")
 
 # ------------------------------------------------------------
-# 6.1 SPECIES HARVEST ANALYSIS
+# 7.1 SPECIES HARVEST ANALYSIS
 # ------------------------------------------------------------
 
 st.subheader("Species Harvest Analysis")
 
-species_plot = species_summary.copy()
-
-species_plot = species_plot[
-    (species_plot["POSITIVE_RECORDS"] > 0) &
-    (species_plot["COMMON"] != "NO HARVEST / NO SPECIES RECORDED")
-]
+species_plot = filtered_df[
+    (filtered_df["HARVEST"] > 0) &
+    (
+        filtered_df["COMMON"] !=
+        "NO HARVEST / NO SPECIES RECORDED"
+    ) &
+    filtered_df["COMMON"].notna()
+].groupby("COMMON").agg(
+    POSITIVE_RECORDS=("HARVEST", "count"),
+    TOTAL_HARVEST=("HARVEST", "sum")
+).reset_index()
 
 top_species = (
     species_plot
@@ -156,23 +320,31 @@ fig_species = px.bar(
     text="TOTAL_HARVEST"
 )
 
-fig_species.update_traces(textposition="outside")
+fig_species.update_traces(
+    textposition="outside"
+)
+
 fig_species.update_layout(
     yaxis_title="",
     xaxis_title="Total Harvest",
     height=500
 )
 
-st.plotly_chart(fig_species, use_container_width=True)
+st.plotly_chart(
+    fig_species,
+    use_container_width=True
+)
 
 # ------------------------------------------------------------
-# 6.2 GEOGRAPHIC HARVEST ANALYSIS
+# 7.2 GEOGRAPHIC HARVEST ANALYSIS
 # ------------------------------------------------------------
 
 st.subheader("Geographic Harvest Analysis")
 
 area_plot = (
-    area_summary
+    filtered_df.groupby("AREA")
+    .agg(TOTAL_HARVEST=("HARVEST", "sum"))
+    .reset_index()
     .sort_values("TOTAL_HARVEST", ascending=False)
     .head(10)
     .copy()
@@ -198,33 +370,41 @@ fig_area = px.bar(
     text="TOTAL_HARVEST"
 )
 
-fig_area.update_traces(textposition="outside")
+fig_area.update_traces(
+    textposition="outside"
+)
+
 fig_area.update_layout(
     yaxis_title="",
     xaxis_title="Total Harvest",
     height=500
 )
 
-st.plotly_chart(fig_area, use_container_width=True)
+st.plotly_chart(
+    fig_area,
+    use_container_width=True
+)
 
 st.divider()
 
 # ============================================================
-# 7. FISHING ACTIVITY ANALYSIS
+# 8. FISHING ACTIVITY ANALYSIS
 # ============================================================
 
 st.header("Fishing Activity Analysis")
 
 # ------------------------------------------------------------
-# 7.1 FISHING MODE
+# 8.1 FISHING MODE
 # ------------------------------------------------------------
 
 st.subheader("Harvest by Fishing Mode")
 
-mode_plot = mode_summary.sort_values(
-    "TOTAL_HARVEST",
-    ascending=False
-).copy()
+mode_plot = (
+    filtered_df.groupby("MODE_F")
+    .agg(TOTAL_HARVEST=("HARVEST", "sum"))
+    .reset_index()
+    .sort_values("TOTAL_HARVEST", ascending=False)
+)
 
 mode_plot["MODE_F"] = mode_plot["MODE_F"].astype(str)
 
@@ -240,21 +420,31 @@ fig_mode = px.bar(
     text="TOTAL_HARVEST"
 )
 
-fig_mode.update_traces(textposition="outside")
-fig_mode.update_layout(height=450)
+fig_mode.update_traces(
+    textposition="outside"
+)
 
-st.plotly_chart(fig_mode, use_container_width=True)
+fig_mode.update_layout(
+    height=450
+)
+
+st.plotly_chart(
+    fig_mode,
+    use_container_width=True
+)
 
 # ------------------------------------------------------------
-# 7.2 FISHING GEAR
+# 8.2 FISHING GEAR
 # ------------------------------------------------------------
 
 st.subheader("Harvest by Fishing Gear")
 
-gear_plot = gear_summary.sort_values(
-    "TOTAL_HARVEST",
-    ascending=False
-).copy()
+gear_plot = (
+    filtered_df.groupby("GEAR")
+    .agg(TOTAL_HARVEST=("HARVEST", "sum"))
+    .reset_index()
+    .sort_values("TOTAL_HARVEST", ascending=False)
+)
 
 gear_plot["GEAR"] = gear_plot["GEAR"].astype(str)
 
@@ -270,27 +460,36 @@ fig_gear = px.bar(
     text="TOTAL_HARVEST"
 )
 
-fig_gear.update_traces(textposition="outside")
-fig_gear.update_layout(height=450)
+fig_gear.update_traces(
+    textposition="outside"
+)
 
-st.plotly_chart(fig_gear, use_container_width=True)
+fig_gear.update_layout(
+    height=450
+)
+
+st.plotly_chart(
+    fig_gear,
+    use_container_width=True
+)
 
 st.divider()
 
 # ============================================================
-# 8. TEMPORAL ANALYSIS
+# 9. TEMPORAL ANALYSIS
 # ============================================================
 
 st.header("Temporal Analysis")
 
 st.subheader("Monthly Harvest Comparison")
 
-monthly_plot = monthly_summary.copy()
-
-month_names = {
-    11: "November",
-    12: "December"
-}
+monthly_plot = (
+    filtered_df.groupby(
+        ["YEAR_TRIP", "MONTH_TRIP"]
+    )
+    .agg(TOTAL_HARVEST=("HARVEST", "sum"))
+    .reset_index()
+)
 
 monthly_plot["MONTH_NAME"] = (
     monthly_plot["MONTH_TRIP"]
@@ -312,33 +511,39 @@ fig_monthly = px.bar(
     text="TOTAL_HARVEST"
 )
 
-fig_monthly.update_traces(textposition="outside")
-fig_monthly.update_layout(height=450)
+fig_monthly.update_traces(
+    textposition="outside"
+)
 
-st.plotly_chart(fig_monthly, use_container_width=True)
+fig_monthly.update_layout(
+    height=450
+)
+
+st.plotly_chart(
+    fig_monthly,
+    use_container_width=True
+)
 
 st.caption(
     "Source: NOAA Marine Recreational Information Program (MRIP), 2025."
 )
 
-
-# ============================================================
-# 9. PREDICTIVE ANALYTICS
-# ============================================================
-
 st.divider()
+
+# ============================================================
+# 10. PREDICTIVE ANALYTICS
+# ============================================================
 
 st.header("Predictive Analytics")
 
 # ------------------------------------------------------------
-# 9.1 MODEL PERFORMANCE COMPARISON
+# 10.1 MODEL PERFORMANCE COMPARISON
 # ------------------------------------------------------------
 
 st.subheader("Model Performance Comparison")
 
 performance_plot = model_performance.copy()
 
-# MAE comparison
 fig_mae = px.bar(
     performance_plot.sort_values("MAE", ascending=True),
     x="MAE",
@@ -357,9 +562,10 @@ fig_mae.update_traces(
     textposition="outside"
 )
 
-fig_mae.update_layout(height=400)
+fig_mae.update_layout(
+    height=400
+)
 
-# RMSE comparison
 fig_rmse = px.bar(
     performance_plot.sort_values("RMSE", ascending=True),
     x="RMSE",
@@ -378,19 +584,29 @@ fig_rmse.update_traces(
     textposition="outside"
 )
 
-fig_rmse.update_layout(height=400)
+fig_rmse.update_layout(
+    height=400
+)
 
 col1, col2 = st.columns(2)
 
 with col1:
-    st.plotly_chart(fig_mae, use_container_width=True)
+    st.plotly_chart(
+        fig_mae,
+        use_container_width=True
+    )
 
 with col2:
-    st.plotly_chart(fig_rmse, use_container_width=True)
+    st.plotly_chart(
+        fig_rmse,
+        use_container_width=True
+    )
 
-# R2 comparison
 fig_r2 = px.bar(
-    performance_plot.sort_values("R2 Score", ascending=False),
+    performance_plot.sort_values(
+        "R2 Score",
+        ascending=False
+    ),
     x="Model",
     y="R2 Score",
     title="R-squared Score by Model",
@@ -406,9 +622,14 @@ fig_r2.update_traces(
     textposition="outside"
 )
 
-fig_r2.update_layout(height=450)
+fig_r2.update_layout(
+    height=450
+)
 
-st.plotly_chart(fig_r2, use_container_width=True)
+st.plotly_chart(
+    fig_r2,
+    use_container_width=True
+)
 
 st.caption(
     "Lower MAE and RMSE indicate smaller prediction errors, "
@@ -416,7 +637,7 @@ st.caption(
 )
 
 # ------------------------------------------------------------
-# 9.2 FEATURE IMPORTANCE
+# 10.2 FEATURE IMPORTANCE
 # ------------------------------------------------------------
 
 st.subheader("Feature Importance")
@@ -463,12 +684,17 @@ st.caption(
     "of each feature to the fitted model."
 )
 
-
-# ============================================================
-# 10. PRESCRIPTIVE ANALYTICS
-# ============================================================
+st.info(
+    "Predictive model performance is displayed using the "
+    "original test-set evaluation results. "
+    "The dashboard filters do not retrain the models."
+)
 
 st.divider()
+
+# ============================================================
+# 11. PRESCRIPTIVE ANALYTICS
+# ============================================================
 
 st.header("Prescriptive Analytics")
 
@@ -479,145 +705,139 @@ on observed harvest records.
 """)
 
 # ------------------------------------------------------------
-# 10.1 HARVEST BY SPECIES AND AREA - HEATMAP
+# 11.1 HARVEST BY SPECIES AND AREA - HEATMAP
 # ------------------------------------------------------------
 
 st.subheader("Harvest Distribution by Species and Area")
 
-prescriptive_df = integrated_df.copy()
-
-st.write("Unique fishing areas:", integrated_df["AREA"].nunique())
-
-st.write(
-    "Available fishing areas:",
-    sorted(integrated_df["AREA"].dropna().astype(str).unique())
-)
-
-# Exclude records without a recorded species
-prescriptive_df = prescriptive_df[
-    (prescriptive_df["HARVEST"] > 0) &
-    (prescriptive_df["COMMON"] != "NO HARVEST / NO SPECIES RECORDED") &
-    (prescriptive_df["COMMON"].notna()) &
-    (prescriptive_df["AREA"].notna())
+prescriptive_df = filtered_df[
+    (filtered_df["HARVEST"] > 0) &
+    (
+        filtered_df["COMMON"] !=
+        "NO HARVEST / NO SPECIES RECORDED"
+    ) &
+    filtered_df["COMMON"].notna() &
+    filtered_df["AREA"].notna()
 ].copy()
 
-# Select top 10 species by observed harvest
-top_10_species = (
-    prescriptive_df.groupby("COMMON")["HARVEST"]
-    .sum()
-    .nlargest(10)
-    .index
-)
+if not prescriptive_df.empty:
 
-# Select top 10 areas by observed harvest
-top_10_areas = (
-    prescriptive_df.groupby("AREA")["HARVEST"]
-    .sum()
-    .nlargest(10)
-    .index
-)
-
-heatmap_df = prescriptive_df[
-    prescriptive_df["COMMON"].isin(top_10_species) &
-    prescriptive_df["AREA"].isin(top_10_areas)
-]
-
-# Aggregate harvest by species and area
-heatmap_df["AREA"] = heatmap_df["AREA"].astype(str)
-
-heatmap_data = heatmap_df.pivot_table(
-    index="COMMON",
-    columns="AREA",
-    values="HARVEST",
-    aggfunc="sum",
-    fill_value=0
-)
-
-heatmap_data = heatmap_data.reindex(
-    index=top_10_species
-)
-
-fig_heatmap = px.imshow(
-    heatmap_data,
-    labels={
-        "x": "Fishing Area",
-        "y": "Fish Species",
-        "color": "Total Harvest"
-    },
-    title="Top 10 Species and Fishing Areas by Observed Harvest",
-    aspect="auto",
-    text_auto=True
-)
-
-fig_heatmap.update_layout(height=600)
-
-st.plotly_chart(
-    fig_heatmap,
-    use_container_width=True
-)
-
-# ------------------------------------------------------------
-# 10.2 HIGH PRIORITY FISHING AREAS
-# ------------------------------------------------------------
-
-st.subheader("High Priority Fishing Areas")
-
-priority_summary = (
-    prescriptive_df.groupby("AREA")
-    .agg(
-        TOTAL_HARVEST=("HARVEST", "sum"),
-        POSITIVE_RECORDS=("HARVEST", "count"),
-        MEAN_HARVEST=("HARVEST", "mean")
+    top_10_species = (
+        prescriptive_df.groupby("COMMON")["HARVEST"]
+        .sum()
+        .nlargest(10)
+        .index
     )
-    .reset_index()
-)
 
-priority_summary = (
-    priority_summary
-    .sort_values("TOTAL_HARVEST", ascending=False)
-    .head(10)
-    .copy()
-)
+    top_10_areas = (
+        prescriptive_df.groupby("AREA")["HARVEST"]
+        .sum()
+        .nlargest(10)
+        .index
+    )
 
-priority_summary["AREA"] = (
-    priority_summary["AREA"].astype(str)
-)
+    heatmap_df = prescriptive_df[
+        prescriptive_df["COMMON"].isin(top_10_species) &
+        prescriptive_df["AREA"].isin(top_10_areas)
+    ].copy()
 
-st.write(
-    "Areas in priority summary:",
-    len(priority_summary)
-)
+    heatmap_df["AREA"] = heatmap_df["AREA"].astype(str)
 
-fig_priority = px.bar(
-    priority_summary.sort_values(
-        "TOTAL_HARVEST",
-        ascending=True
-    ),
-    x="TOTAL_HARVEST",
-    y="AREA",
-    orientation="h",
-    title="Top 10 Fishing Areas by Observed Harvest",
-    labels={
-        "TOTAL_HARVEST": "Total Observed Harvest",
-        "AREA": "Fishing Area"
-    },
-    text="TOTAL_HARVEST"
-)
+    heatmap_data = heatmap_df.pivot_table(
+        index="COMMON",
+        columns="AREA",
+        values="HARVEST",
+        aggfunc="sum",
+        fill_value=0
+    )
 
-fig_priority.update_traces(
-    textposition="outside"
-)
+    fig_heatmap = px.imshow(
+        heatmap_data,
+        labels={
+            "x": "Fishing Area",
+            "y": "Fish Species",
+            "color": "Total Harvest"
+        },
+        title="Top 10 Species and Fishing Areas by Observed Harvest",
+        aspect="auto",
+        text_auto=True
+    )
 
-fig_priority.update_layout(
-    height=500,
-    yaxis_title="",
-    xaxis_title="Total Observed Harvest"
-)
+    fig_heatmap.update_layout(
+        height=600
+    )
 
-st.plotly_chart(
-    fig_priority,
-    use_container_width=True
-)
+    st.plotly_chart(
+        fig_heatmap,
+        use_container_width=True
+    )
+
+    # --------------------------------------------------------
+    # 11.2 HIGH PRIORITY FISHING AREAS
+    # --------------------------------------------------------
+
+    st.subheader("High Priority Fishing Areas")
+
+    priority_summary = (
+        prescriptive_df.groupby("AREA")
+        .agg(
+            TOTAL_HARVEST=("HARVEST", "sum"),
+            POSITIVE_RECORDS=("HARVEST", "count"),
+            MEAN_HARVEST=("HARVEST", "mean")
+        )
+        .reset_index()
+    )
+
+    priority_summary = (
+        priority_summary
+        .sort_values(
+            "TOTAL_HARVEST",
+            ascending=False
+        )
+        .head(10)
+        .copy()
+    )
+
+    priority_summary["AREA"] = (
+        priority_summary["AREA"].astype(str)
+    )
+
+    fig_priority = px.bar(
+        priority_summary.sort_values(
+            "TOTAL_HARVEST",
+            ascending=True
+        ),
+        x="TOTAL_HARVEST",
+        y="AREA",
+        orientation="h",
+        title="Top Fishing Areas by Observed Harvest",
+        labels={
+            "TOTAL_HARVEST": "Total Observed Harvest",
+            "AREA": "Fishing Area"
+        },
+        text="TOTAL_HARVEST"
+    )
+
+    fig_priority.update_traces(
+        textposition="outside"
+    )
+
+    fig_priority.update_layout(
+        height=500,
+        yaxis_title="",
+        xaxis_title="Total Observed Harvest"
+    )
+
+    st.plotly_chart(
+        fig_priority,
+        use_container_width=True
+    )
+
+else:
+    st.info(
+        "No positive harvest records are available "
+        "for the selected filters."
+    )
 
 st.caption(
     "Monitoring priorities are based on observed harvest records, "
