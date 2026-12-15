@@ -61,15 +61,33 @@ section[data-testid="stSidebar"] label {
     color: #28445D;
     font-weight: 600;
 }
-.stMultiSelect [data-baseweb="tag"] {
+
+/* Selected filter tags */
+.stMultiSelect div[data-baseweb="tag"] {
     background-color: #DDF3F1 !important;
     border: 1px solid #B8E4DF !important;
-    color: #126B68 !important;
     border-radius: 7px !important;
+    box-shadow: none !important;
 }
-.stMultiSelect [data-baseweb="tag"] span {
+
+/* Filter text */
+.stMultiSelect div[data-baseweb="tag"] span {
     color: #126B68 !important;
+    font-weight: 600 !important;
 }
+
+/* Remove icon */
+.stMultiSelect div[data-baseweb="tag"] svg {
+    fill: #168C8C !important;
+    color: #168C8C !important;
+}
+
+/* Filter input border */
+.stMultiSelect [data-baseweb="select"] > div {
+    border: 1px solid #DCE5EF !important;
+    border-radius: 9px !important;
+}
+
 .stMultiSelect [data-baseweb="select"] > div {
     border-color: #DCE5EF;
     border-radius: 9px;
