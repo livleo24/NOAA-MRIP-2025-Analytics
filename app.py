@@ -495,9 +495,6 @@ st.write(
 
 # Exclude records without a recorded species
 prescriptive_df = prescriptive_df[
-
-# Exclude records without a recorded species
-prescriptive_df = prescriptive_df[
     (prescriptive_df["HARVEST"] > 0) &
     (prescriptive_df["COMMON"] != "NO HARVEST / NO SPECIES RECORDED") &
     (prescriptive_df["COMMON"].notna()) &
