@@ -463,3 +463,146 @@ st.caption(
     "of each feature to the fitted model."
 )
 
+
+# ============================================================
+# 10. PRESCRIPTIVE ANALYTICS
+# ============================================================
+
+st.divider()
+
+st.header("Prescriptive Analytics")
+
+st.markdown("""
+This section identifies fishing areas and species
+that may require greater monitoring attention based
+on observed harvest records.
+""")
+
+# ------------------------------------------------------------
+# 10.1 HARVEST BY SPECIES AND AREA - HEATMAP
+# ------------------------------------------------------------
+
+st.subheader("Harvest Distribution by Species and Area")
+
+prescriptive_df = integrated_df.copy()
+
+# Exclude records without a recorded species
+prescriptive_df = prescriptive_df[
+    (prescriptive_df["HARVEST"] > 0) &
+    (prescriptive_df["COMMON"] != "NO HARVEST / NO SPECIES RECORDED") &
+    (prescriptive_df["COMMON"].notna()) &
+    (prescriptive_df["AREA"].notna())
+].copy()
+
+# Select top 10 species by observed harvest
+top_10_species = (
+    prescriptive_df.groupby("COMMON")["HARVEST"]
+    .sum()
+    .nlargest(10)
+    .index
+)
+
+# Select top 10 areas by observed harvest
+top_10_areas = (
+    prescriptive_df.groupby("AREA")["HARVEST"]
+    .sum()
+    .nlargest(10)
+    .index
+)
+
+heatmap_df = prescriptive_df[
+    prescriptive_df["COMMON"].isin(top_10_species) &
+    prescriptive_df["AREA"].isin(top_10_areas)
+]
+
+# Aggregate harvest by species and area
+heatmap_data = heatmap_df.pivot_table(
+    index="COMMON",
+    columns="AREA",
+    values="HARVEST",
+    aggfunc="sum",
+    fill_value=0
+)
+
+fig_heatmap = px.imshow(
+    heatmap_data,
+    labels={
+        "x": "Fishing Area",
+        "y": "Fish Species",
+        "color": "Total Harvest"
+    },
+    title="Top 10 Species and Fishing Areas by Observed Harvest",
+    aspect="auto",
+    text_auto=True
+)
+
+fig_heatmap.update_layout(height=600)
+
+st.plotly_chart(
+    fig_heatmap,
+    use_container_width=True
+)
+
+# ------------------------------------------------------------
+# 10.2 HIGH PRIORITY FISHING AREAS
+# ------------------------------------------------------------
+
+st.subheader("High Priority Fishing Areas")
+
+priority_summary = (
+    prescriptive_df.groupby("AREA")
+    .agg(
+        TOTAL_HARVEST=("HARVEST", "sum"),
+        POSITIVE_RECORDS=("HARVEST", "count"),
+        MEAN_HARVEST=("HARVEST", "mean")
+    )
+    .reset_index()
+)
+
+priority_summary = (
+    priority_summary
+    .sort_values("TOTAL_HARVEST", ascending=False)
+    .head(10)
+    .copy()
+)
+
+priority_summary["AREA"] = (
+    priority_summary["AREA"].astype(str)
+)
+
+fig_priority = px.bar(
+    priority_summary.sort_values(
+        "TOTAL_HARVEST",
+        ascending=True
+    ),
+    x="TOTAL_HARVEST",
+    y="AREA",
+    orientation="h",
+    title="Top 10 Fishing Areas by Observed Harvest",
+    labels={
+        "TOTAL_HARVEST": "Total Observed Harvest",
+        "AREA": "Fishing Area"
+    },
+    text="TOTAL_HARVEST"
+)
+
+fig_priority.update_traces(
+    textposition="outside"
+)
+
+fig_priority.update_layout(
+    height=500,
+    yaxis_title="",
+    xaxis_title="Total Observed Harvest"
+)
+
+st.plotly_chart(
+    fig_priority,
+    use_container_width=True
+)
+
+st.caption(
+    "Monitoring priorities are based on observed harvest records, "
+    "not individual-level model predictions. "
+    "Source: NOAA MRIP 2025."
+)
