@@ -62,36 +62,45 @@ section[data-testid="stSidebar"] label {
     font-weight: 600;
 }
 
-/* Selected filter tags */
-.stMultiSelect div[data-baseweb="tag"] {
+/* Sidebar multiselect: selected filter tags */
+section[data-testid="stSidebar"] [data-baseweb="tag"],
+section[data-testid="stSidebar"] div[data-baseweb="tag"],
+section[data-testid="stSidebar"] span[data-baseweb="tag"] {
+    background: #DDF3F1 !important;
     background-color: #DDF3F1 !important;
     border: 1px solid #B8E4DF !important;
     border-radius: 7px !important;
     box-shadow: none !important;
 }
 
-/* Filter text */
-.stMultiSelect div[data-baseweb="tag"] span {
+/* Text and labels inside selected filter tags */
+section[data-testid="stSidebar"] [data-baseweb="tag"] *,
+section[data-testid="stSidebar"] [data-baseweb="tag"] span {
     color: #126B68 !important;
+    -webkit-text-fill-color: #126B68 !important;
     font-weight: 600 !important;
 }
 
-/* Remove icon */
-.stMultiSelect div[data-baseweb="tag"] svg {
+/* Close/remove icon inside selected filter tags */
+section[data-testid="stSidebar"] [data-baseweb="tag"] svg {
     fill: #168C8C !important;
     color: #168C8C !important;
 }
 
-/* Filter input border */
-.stMultiSelect [data-baseweb="select"] > div {
+/* Multiselect input container */
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
     border: 1px solid #DCE5EF !important;
     border-radius: 9px !important;
 }
 
-.stMultiSelect [data-baseweb="select"] > div {
-    border-color: #DCE5EF;
-    border-radius: 9px;
+/* Keep dropdown option hover/focus in the dashboard teal palette */
+section[data-testid="stSidebar"] [role="option"]:hover,
+section[data-testid="stSidebar"] [role="option"][aria-selected="true"] {
+    background-color: #EAF7F6 !important;
+    color: #126B68 !important;
 }
+
 div[data-testid="stMetric"] {
     background: #FFFFFF;
     border: 1px solid #E3EAF2;
