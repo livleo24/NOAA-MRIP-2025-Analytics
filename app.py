@@ -16,7 +16,7 @@ st.set_page_config(
 )
 
 px.defaults.template = "plotly_white"
-px.defaults.color_discrete_sequence = ["#1677A8", "#159A9A", "#62B6CB", "#7A9EBC", "#2F5D7C"]
+px.defaults.color_discrete_sequence = ["#168C8C", "#12304A", "#62B6CB", "#7A9EBC", "#B8E4DF"]
 
 
 # ============================================================
@@ -62,10 +62,8 @@ section[data-testid="stSidebar"] label {
     font-weight: 600;
 }
 
-/* Sidebar multiselect: selected filter tags */
-section[data-testid="stSidebar"] [data-baseweb="tag"],
-section[data-testid="stSidebar"] div[data-baseweb="tag"],
-section[data-testid="stSidebar"] span[data-baseweb="tag"] {
+/* Selected multiselect chips: coordinated soft teal */
+section[data-testid="stSidebar"] [data-baseweb="tag"] {
     background: #DDF3F1 !important;
     background-color: #DDF3F1 !important;
     border: 1px solid #B8E4DF !important;
@@ -73,28 +71,36 @@ section[data-testid="stSidebar"] span[data-baseweb="tag"] {
     box-shadow: none !important;
 }
 
-/* Text and labels inside selected filter tags */
-section[data-testid="stSidebar"] [data-baseweb="tag"] *,
-section[data-testid="stSidebar"] [data-baseweb="tag"] span {
+/* Chip text and nested elements */
+section[data-testid="stSidebar"] [data-baseweb="tag"],
+section[data-testid="stSidebar"] [data-baseweb="tag"] * {
     color: #126B68 !important;
     -webkit-text-fill-color: #126B68 !important;
     font-weight: 600 !important;
 }
 
-/* Close/remove icon inside selected filter tags */
+/* Chip remove icon */
 section[data-testid="stSidebar"] [data-baseweb="tag"] svg {
     fill: #168C8C !important;
     color: #168C8C !important;
 }
 
-/* Multiselect input container */
+/* Chip inner wrappers used by BaseWeb */
+section[data-testid="stSidebar"] [data-baseweb="tag"] > div,
+section[data-testid="stSidebar"] [data-baseweb="tag"] > span {
+    background: #DDF3F1 !important;
+    background-color: #DDF3F1 !important;
+    border-radius: 7px !important;
+}
+
+/* Multiselect field */
 section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
     border: 1px solid #DCE5EF !important;
     border-radius: 9px !important;
 }
 
-/* Keep dropdown option hover/focus in the dashboard teal palette */
+/* Dropdown hover and selected option */
 section[data-testid="stSidebar"] [role="option"]:hover,
 section[data-testid="stSidebar"] [role="option"][aria-selected="true"] {
     background-color: #EAF7F6 !important;
@@ -910,11 +916,28 @@ if not prescriptive_df.empty:
         },
         title="Top 10 Species and Fishing Areas by Observed Harvest",
         aspect="auto",
-        text_auto=True
+        text_auto=True,
+        color_continuous_scale=[
+            "#F1F8FA",
+            "#DDF3F1",
+            "#A8DCD6",
+            "#62B6B0",
+            "#168C8C",
+            "#12304A"
+        ]
     )
 
     fig_heatmap.update_layout(
-        height=600
+        height=600,
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#12304A", family="Inter, sans-serif"),
+        coloraxis_colorbar=dict(
+            title="Total Harvest",
+            tickfont=dict(color="#62788C"),
+            title_font=dict(color="#12304A")
+        ),
+        margin=dict(l=35, r=35, t=70, b=55)
     )
 
     st.plotly_chart(
