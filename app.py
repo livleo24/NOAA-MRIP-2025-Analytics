@@ -22,7 +22,7 @@ st.set_page_config(
 DATA_DIR = (
     "/content/drive/MyDrive/"
     "UAS_Enterprise_Analytics_NOAA_2025/"
-    "data/processed/dashboard"
+    "data/dashboard"
 )
 
 # ============================================================
