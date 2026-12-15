@@ -320,3 +320,146 @@ st.plotly_chart(fig_monthly, use_container_width=True)
 st.caption(
     "Source: NOAA Marine Recreational Information Program (MRIP), 2025."
 )
+
+
+# ============================================================
+# 9. PREDICTIVE ANALYTICS
+# ============================================================
+
+st.divider()
+
+st.header("Predictive Analytics")
+
+# ------------------------------------------------------------
+# 9.1 MODEL PERFORMANCE COMPARISON
+# ------------------------------------------------------------
+
+st.subheader("Model Performance Comparison")
+
+performance_plot = model_performance.copy()
+
+# MAE comparison
+fig_mae = px.bar(
+    performance_plot.sort_values("MAE", ascending=True),
+    x="MAE",
+    y="Model",
+    orientation="h",
+    title="Mean Absolute Error (MAE) by Model",
+    labels={
+        "MAE": "Mean Absolute Error",
+        "Model": "Model"
+    },
+    text="MAE"
+)
+
+fig_mae.update_traces(
+    texttemplate="%{x:.4f}",
+    textposition="outside"
+)
+
+fig_mae.update_layout(height=400)
+
+# RMSE comparison
+fig_rmse = px.bar(
+    performance_plot.sort_values("RMSE", ascending=True),
+    x="RMSE",
+    y="Model",
+    orientation="h",
+    title="Root Mean Squared Error (RMSE) by Model",
+    labels={
+        "RMSE": "Root Mean Squared Error",
+        "Model": "Model"
+    },
+    text="RMSE"
+)
+
+fig_rmse.update_traces(
+    texttemplate="%{x:.4f}",
+    textposition="outside"
+)
+
+fig_rmse.update_layout(height=400)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.plotly_chart(fig_mae, use_container_width=True)
+
+with col2:
+    st.plotly_chart(fig_rmse, use_container_width=True)
+
+# R2 comparison
+fig_r2 = px.bar(
+    performance_plot.sort_values("R2 Score", ascending=False),
+    x="Model",
+    y="R2 Score",
+    title="R-squared Score by Model",
+    labels={
+        "Model": "Model",
+        "R2 Score": "R-squared Score"
+    },
+    text="R2 Score"
+)
+
+fig_r2.update_traces(
+    texttemplate="%{y:.4f}",
+    textposition="outside"
+)
+
+fig_r2.update_layout(height=450)
+
+st.plotly_chart(fig_r2, use_container_width=True)
+
+st.caption(
+    "Lower MAE and RMSE indicate smaller prediction errors, "
+    "while higher R-squared indicates better explanatory performance."
+)
+
+# ------------------------------------------------------------
+# 9.2 FEATURE IMPORTANCE
+# ------------------------------------------------------------
+
+st.subheader("Feature Importance")
+
+importance_plot = (
+    feature_importance
+    .sort_values("Importance", ascending=False)
+    .head(15)
+    .sort_values("Importance", ascending=True)
+    .copy()
+)
+
+fig_importance = px.bar(
+    importance_plot,
+    x="Importance",
+    y="Feature",
+    orientation="h",
+    title="Top 15 Features by Importance",
+    labels={
+        "Importance": "Feature Importance",
+        "Feature": "Feature"
+    },
+    text="Importance"
+)
+
+fig_importance.update_traces(
+    texttemplate="%{x:.4f}",
+    textposition="outside"
+)
+
+fig_importance.update_layout(
+    height=600,
+    yaxis_title="",
+    xaxis_title="Feature Importance"
+)
+
+st.plotly_chart(
+    fig_importance,
+    use_container_width=True
+)
+
+st.caption(
+    "Feature importance represents the relative contribution "
+    "of each feature to the fitted model."
+)
+
