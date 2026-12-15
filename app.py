@@ -15,6 +15,125 @@ st.set_page_config(
     layout="wide"
 )
 
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#1677A8", "#159A9A", "#62B6CB", "#7A9EBC", "#2F5D7C"]
+
+
+# ============================================================
+# 0. CUSTOM DASHBOARD THEME
+# ============================================================
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+.stApp {
+    background: #F5F8FC;
+}
+[data-testid="stHeader"] {
+    background: rgba(245, 248, 252, 0.92);
+}
+.block-container {
+    padding-top: 2.0rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+section[data-testid="stSidebar"] {
+    background: #FFFFFF;
+    border-right: 1px solid #E4EAF2;
+}
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.5rem;
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: #12304A;
+    font-weight: 750;
+}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: #718096;
+}
+section[data-testid="stSidebar"] label {
+    color: #28445D;
+    font-weight: 600;
+}
+.stMultiSelect [data-baseweb="tag"] {
+    background-color: #DDF3F1 !important;
+    border: 1px solid #B8E4DF !important;
+    color: #126B68 !important;
+    border-radius: 7px !important;
+}
+.stMultiSelect [data-baseweb="tag"] span {
+    color: #126B68 !important;
+}
+.stMultiSelect [data-baseweb="select"] > div {
+    border-color: #DCE5EF;
+    border-radius: 9px;
+}
+div[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #E3EAF2;
+    border-left: 4px solid #168C8C;
+    border-radius: 13px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 12px rgba(25, 55, 80, 0.045);
+}
+div[data-testid="stMetricLabel"] {
+    color: #64788B;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+div[data-testid="stMetricValue"] {
+    color: #12304A;
+    font-weight: 800;
+}
+h1 {
+    color: #12304A;
+    letter-spacing: -0.8px;
+    font-weight: 800 !important;
+}
+h2, h3 {
+    color: #183B56;
+    font-weight: 700 !important;
+}
+[data-testid="stPlotlyChart"] {
+    background: #FFFFFF;
+    border: 1px solid #E5EBF2;
+    border-radius: 14px;
+    padding: 10px 10px 2px 10px;
+    box-shadow: 0 3px 12px rgba(25, 55, 80, 0.035);
+}
+hr {
+    border-color: #E1E8F0;
+}
+div[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+.dashboard-eyebrow {
+    color: #168C8C;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+.dashboard-subtitle {
+    color: #62788C;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+.section-note {
+    color: #718096;
+    font-size: 0.88rem;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
 # ============================================================
 # 2. DATA DIRECTORY
 # ============================================================
@@ -71,8 +190,9 @@ feature_importance = data["importance"]
 # 4. INTERACTIVE DASHBOARD FILTERS
 # ============================================================
 
-st.sidebar.title("Dashboard Filters")
-st.sidebar.caption("Customize the dashboard using the filters below.")
+st.sidebar.markdown("## Dashboard Filters")
+st.sidebar.caption("Refine the data displayed across the dashboard.")
+st.sidebar.markdown("---")
 
 # Work on a copy of the original dataset
 filtered_df = integrated_df.copy()
@@ -216,18 +336,15 @@ if len(filtered_df) == 0:
 # 5. DASHBOARD HEADER
 # ============================================================
 
+st.markdown('<div class="dashboard-eyebrow">Marine Recreational Fisheries • 2025</div>', unsafe_allow_html=True)
 st.title("NOAA MRIP 2025")
-st.subheader("Recreational Fish Harvest Analytics Dashboard")
-
-st.markdown("""
-An interactive dashboard presenting descriptive,
-predictive, and prescriptive analytics based on
-NOAA Marine Recreational Information Program data.
-""")
-
-st.caption(
-    "Use the filters in the left sidebar to explore the data."
+st.markdown(
+    '<div class="dashboard-subtitle"><b>Recreational Fish Harvest Analytics</b><br>'
+    'An interactive overview of harvest patterns, predictive model performance, '
+    'and monitoring priorities using NOAA Marine Recreational Information Program data.</div>',
+    unsafe_allow_html=True
 )
+st.caption("Use the filters in the sidebar to explore the dataset.")
 
 st.divider()
 
@@ -236,6 +353,7 @@ st.divider()
 # ============================================================
 
 st.header("Dashboard Overview")
+st.caption("A snapshot of harvest activity within the selected filters.")
 
 total_records = len(filtered_df)
 total_harvest = filtered_df["HARVEST"].sum()
@@ -281,6 +399,7 @@ st.divider()
 # ============================================================
 
 st.header("Descriptive Analytics")
+st.caption("Explore which species, areas, and fishing activities contribute to observed harvest.")
 
 # ------------------------------------------------------------
 # 7.1 SPECIES HARVEST ANALYSIS
@@ -327,7 +446,7 @@ fig_species.update_traces(
 fig_species.update_layout(
     yaxis_title="",
     xaxis_title="Total Harvest",
-    height=500
+    height=430, margin=dict(l=20, r=35, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -377,7 +496,7 @@ fig_area.update_traces(
 fig_area.update_layout(
     yaxis_title="",
     xaxis_title="Total Harvest",
-    height=500
+    height=430, margin=dict(l=20, r=35, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -392,6 +511,7 @@ st.divider()
 # ============================================================
 
 st.header("Fishing Activity Analysis")
+st.caption("Compare harvest totals across fishing modes and gear categories.")
 
 # ------------------------------------------------------------
 # 8.1 FISHING MODE
@@ -425,7 +545,7 @@ fig_mode.update_traces(
 )
 
 fig_mode.update_layout(
-    height=450
+    height=390, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -465,7 +585,7 @@ fig_gear.update_traces(
 )
 
 fig_gear.update_layout(
-    height=450
+    height=390, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -480,6 +600,7 @@ st.divider()
 # ============================================================
 
 st.header("Temporal Analysis")
+st.caption("Review the distribution of harvest across the available months.")
 
 st.subheader("Monthly Harvest Comparison")
 
@@ -516,7 +637,7 @@ fig_monthly.update_traces(
 )
 
 fig_monthly.update_layout(
-    height=450
+    height=390, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -535,6 +656,7 @@ st.divider()
 # ============================================================
 
 st.header("Predictive Analytics")
+st.caption("Evaluate model errors and identify the features contributing most to model predictions.")
 
 # ------------------------------------------------------------
 # 10.1 MODEL PERFORMANCE COMPARISON
@@ -563,7 +685,7 @@ fig_mae.update_traces(
 )
 
 fig_mae.update_layout(
-    height=400
+    height=360, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 fig_rmse = px.bar(
@@ -585,7 +707,7 @@ fig_rmse.update_traces(
 )
 
 fig_rmse.update_layout(
-    height=400
+    height=360, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 col1, col2 = st.columns(2)
@@ -623,7 +745,7 @@ fig_r2.update_traces(
 )
 
 fig_r2.update_layout(
-    height=450
+    height=390, margin=dict(l=20, r=30, t=65, b=45)
 )
 
 st.plotly_chart(
@@ -697,6 +819,7 @@ st.divider()
 # ============================================================
 
 st.header("Prescriptive Analytics")
+st.caption("Highlight observed harvest concentrations that may inform monitoring priorities.")
 
 st.markdown("""
 This section identifies fishing areas and species
