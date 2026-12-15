@@ -486,6 +486,16 @@ st.subheader("Harvest Distribution by Species and Area")
 
 prescriptive_df = integrated_df.copy()
 
+st.write("Unique fishing areas:", integrated_df["AREA"].nunique())
+
+st.write(
+    "Available fishing areas:",
+    sorted(integrated_df["AREA"].dropna().astype(str).unique())
+)
+
+# Exclude records without a recorded species
+prescriptive_df = prescriptive_df[
+
 # Exclude records without a recorded species
 prescriptive_df = prescriptive_df[
     (prescriptive_df["HARVEST"] > 0) &
@@ -516,12 +526,18 @@ heatmap_df = prescriptive_df[
 ]
 
 # Aggregate harvest by species and area
+heatmap_df["AREA"] = heatmap_df["AREA"].astype(str)
+
 heatmap_data = heatmap_df.pivot_table(
     index="COMMON",
     columns="AREA",
     values="HARVEST",
     aggfunc="sum",
     fill_value=0
+)
+
+heatmap_data = heatmap_data.reindex(
+    index=top_10_species
 )
 
 fig_heatmap = px.imshow(
@@ -568,6 +584,11 @@ priority_summary = (
 
 priority_summary["AREA"] = (
     priority_summary["AREA"].astype(str)
+)
+
+st.write(
+    "Areas in priority summary:",
+    len(priority_summary)
 )
 
 fig_priority = px.bar(
