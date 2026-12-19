@@ -171,7 +171,7 @@ div[data-testid="stAlert"] {
 # 2. DATA DIRECTORY
 # ============================================================
 
-DATA_DIR = "data"
+DATA_DIR = os.path.join("data", "processed")
 
 # ============================================================
 # 3. LOAD DATA
