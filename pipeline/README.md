@@ -109,3 +109,9 @@ The complete implementation, including Python code, data validation, preprocessi
 - Scikit-learn
 - Streamlit
 - Plotly
+
+### Data Pipeline Diagram
+
+The following diagram illustrates the end-to-end data pipeline developed for this project.
+
+![NOAA MRIP 2025 Data Pipeline](Pipeline.png)
