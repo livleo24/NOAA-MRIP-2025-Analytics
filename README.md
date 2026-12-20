@@ -51,6 +51,12 @@ data/
 
 The raw data is retained in its original form, while the processed datasets are used for data analysis, model evaluation, and dashboard development.
 
+**Supporting Reference:**
+
+The repository also includes the `MRIP-Survey-Variables-for-Web.xls` file in the `references/` directory. This Excel file contains NOAA MRIP survey variable definitions, data types, labels, and code descriptions that serve as supplementary documentation for understanding the dataset.
+
+**Note:** The reference workbook contains worksheets labeled CAL2026. Its variable definitions and codes should be verified against the NOAA MRIP 2025 dataset before being treated as fully equivalent documentation.
+
 **Data Source:** [NOAA Fisheries – Marine Recreational Information Program (MRIP)](https://www.fisheries.noaa.gov/recreational-fishing-data/recreational-fishing-data-downloads).
 
 ## 4. Analytics Approach
@@ -125,6 +131,9 @@ NOAA-MRIP-2025-Analytics/
 ├── pipeline/
 │   ├── Pipeline.png
 │   └── README.md
+│
+├── references/
+│   └── MRIP-Survey-Variables-for-Web.xls
 │
 ├── report/
 │
