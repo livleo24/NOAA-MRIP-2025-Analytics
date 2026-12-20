@@ -51,7 +51,7 @@ data/
 
 The raw data is retained in its original form, while the processed datasets are used for data analysis, model evaluation, and dashboard development.
 
-**Data Source:** NOAA Fisheries – Marine Recreational Information Program (MRIP).
+**Data Source:** [NOAA Fisheries – Marine Recreational Information Program (MRIP)](https://www.fisheries.noaa.gov/recreational-fishing-data/recreational-fishing-data-downloads).
 
 ## 4. Analytics Approach
 
