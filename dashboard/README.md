@@ -38,7 +38,7 @@ Highlights harvest concentrations by fish species and fishing area, and identifi
 
 ## Access the Dashboard
 
-[Open NOAA MRIP 2025 Dashboard](https://noaa-mrip-2025-analytics-357uthkoxly2kcrrfkdjavu.streamlit.app/)
+[Open NOAA MRIP 2025 Dashboard](https://noaa-mrip-2025-analytics-357uthkoxly2kcrrfkjdvu.streamlit.app/)
 
 ## Dashboard Screenshots
 
