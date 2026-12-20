@@ -96,7 +96,7 @@ The dashboard provides an overview of the analytical findings through the follow
 5. **Predictive Analytics:** Presents model performance comparisons and feature importance.
 6. **Prescriptive Analytics:** Highlights harvest concentrations by species and fishing area to identify potential monitoring priorities.
 
-**Live Dashboard:** [NOAA MRIP 2025 Interactive Dashboard]([https://noaa-mrip-2025-analytics-357uthkoxly2kcrrfkdjavu.streamlit.app/](https://noaa-mrip-2025-analytics-357uthkoxly2kcrrfkjdvu.streamlit.app/))
+**Live Dashboard:** [NOAA MRIP 2025 Interactive Dashboard]([https://noaa-mrip-2025-analytics-357uthkoxly2kcrrfkjdvu.streamlit.app/]))
 
 ## 6. Repository Structure
 
