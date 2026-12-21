@@ -388,11 +388,12 @@ st.divider()
 st.header("Dashboard Overview")
 st.caption("A snapshot of harvest activity within the selected filters.")
 
-total_records = len(filtered_df)
-total_harvest = filtered_df["HARVEST"].sum()
+total_records = len(integrated_df)
+
+total_harvest = integrated_df["HARVEST"].sum()
 
 positive_harvest_records = (
-    filtered_df["HARVEST"] > 0
+    integrated_df["HARVEST"] > 0
 ).sum()
 
 positive_harvest_rate = (
