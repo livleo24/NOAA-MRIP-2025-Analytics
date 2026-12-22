@@ -294,14 +294,7 @@ selected_months = st.sidebar.multiselect(
 # ------------------------------------------------------------
 
 species_options = sorted(
-    filtered_df.loc[
-        filtered_df["COMMON"].notna() &
-        (
-            filtered_df["COMMON"] !=
-            "NO HARVEST / NO SPECIES RECORDED"
-        ),
-        "COMMON"
-    ].unique().tolist()
+    filtered_df["COMMON"].dropna().unique().tolist()
 )
 
 selected_species = st.sidebar.multiselect(
