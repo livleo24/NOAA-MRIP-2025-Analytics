@@ -273,14 +273,19 @@ month_names = {
 }
 
 month_options = sorted(
-    filtered_df["MONTH_TRIP"].dropna().unique().tolist()
+    filtered_df["MONTH_TRIP"].dropna().unique().tolist(),
+    key=str
 )
 
 selected_months = st.sidebar.multiselect(
     "Month",
     options=month_options,
     default=month_options,
-    format_func=lambda x: month_names.get(int(x), str(x)),
+    format_func=lambda x: (
+        month_names.get(int(x), str(x))
+        if str(x).isdigit()
+        else str(x)
+    ),
     help="Select one or more months."
 )
 
