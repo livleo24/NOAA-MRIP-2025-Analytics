@@ -230,6 +230,12 @@ st.sidebar.markdown("---")
 # Work on a copy of the original dataset
 filtered_df = integrated_df.copy()
 
+# Preserve records with missing categorical values
+filter_columns = ["AREA", "MONTH_TRIP", "COMMON", "MODE_F", "GEAR"]
+
+for col in filter_columns:
+    filtered_df[col] = filtered_df[col].fillna("Unknown / Missing")
+
 # ------------------------------------------------------------
 # 4.1 FISHING AREA FILTER
 # ------------------------------------------------------------
