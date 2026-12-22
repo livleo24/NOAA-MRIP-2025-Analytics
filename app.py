@@ -231,7 +231,7 @@ st.sidebar.markdown("---")
 filtered_df = integrated_df.copy()
 
 # Preserve records with missing categorical values
-filter_columns = ["AREA", "COMMON", "MODE_F", "GEAR"]
+filter_columns = ["AREA", "MONTH_TRIP", "COMMON", "MODE_F", "GEAR"]
 
 for col in filter_columns:
     filtered_df[col] = filtered_df[col].fillna("Unknown / Missing")
